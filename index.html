@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доказательная база - Нелли Зверева</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --primary-light: #9d4edd;
+            --secondary: #ff6b6b;
+            --accent: #4ecdc4;
+            --dark: #2d3047;
+            --light: #f7f9fc;
+            --gray: #6c757d;
+            --success: #38b000;
+            --warning: #ff9e00;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding-bottom: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid white;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+        }
+        
+        .profile-info h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .profile-info p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .status-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .documents { background: rgba(142, 202, 230, 0.2); color: #2a6f97; }
+        .hours { background: rgba(255, 183, 3, 0.2); color: #e85d04; }
+        .projects { background: rgba(56, 176, 0, 0.2); color: var(--success); }
+        .deadlines { background: rgba(255, 107, 107, 0.2); color: var(--secondary); }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .progress-container {
+            margin-bottom: 1.5rem;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .doc-progress { background: linear-gradient(90deg, #2a6f97, #468faf); }
+        .testimony-progress { background: linear-gradient(90deg, #e85d04, #f48c06); }
+        .finance-progress { background: linear-gradient(90deg, #38b000, #70e000); }
+        .comm-progress { background: linear-gradient(90deg, #9d4edd, #c77dff); }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: var(--dark);
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--primary-light);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+        
+        .timeline-date {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-content {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .document-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+            border: 1px solid #e9ecef;
+        }
+        
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .doc-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .doc-count {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .doc-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .profile {
+                flex-direction: column;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .documents-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="profile">
+                    <div class="avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h1>Нелли Зверева</h1>
+                        <p>Сбор доказательной базы для получения выплаты</p>
+                    </div>
+                </div>
+                <div class="status-badge">
+                    <i class="fas fa-check-circle"></i>
+                    Активный процесс
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon documents">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-value">156</div>
+                <div class="stat-label">Документов собрано</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon hours">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value">342</div>
+                <div class="stat-label">Часов работы</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon projects">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-value">18</div>
+                <div class="stat-label">Завершенных проектов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon deadlines">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-value">7</div>
+                <div class="stat-label">Соблюдено сроков</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> Прогресс подготовки документов</h2>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Документация по проектам</span>
+                    <span>92%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill doc-progress" style="width: 92%"></div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Свидетельские показания</span>
+                    <span>78%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill testimony-progress" style="width: 78%"></div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Финансовые отчеты</span>
+                    <span>85%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill finance-progress" style="width: 85%"></div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Переписка и коммуникации</span>
+                    <span>96%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill comm-progress" style="width: 96%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3 class="chart-title">Активность по месяцам</h3>
+                <canvas id="activityChart"></canvas>
+            </div>
+            
+            <div class="chart-card">
+                <h3 class="chart-title">Распределение документов</h3>
+                <canvas id="documentsChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-history"></i> Хронология событий</h2>
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">3 сентября 2025</div>
+                    <div class="timeline-content">
+                        Начало формирования доказательной базы. Составлен план работ и определены ключевые направления.
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">10 сентября2024</div>
+                    <div class="timeline-content">
+                        Собраны и систематизированы документы по 5 завершенным проектам. Получены первые свидетельские показания.
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">22 сентября 2025</div>
+                    <div class="timeline-content">
+                        Проведен финансовый аудит. Подготовлены отчеты по всем денежным операциям за отчетный период.
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">10 октября 2025</div>
+                    <div class="timeline-content">
+                        Завершена работа над технической документацией. Получены подписи ответственных лиц.
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">5 мая 2024</div>
+                    <div class="timeline-content">
+                        Систематизирована вся переписка по проектам. Подготовлены выжимки ключевых коммуникаций.
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">20 июня 2024</div>
+                    <div class="timeline-content">
+                        Финальная проверка всех документов. Подготовка к подаче полного пакета документов.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-folder-open"></i> Типы документов</h2>
+            </div>
+            
+            <div class="documents-grid">
+                <div class="document-card">
+                    <div class="doc-icon">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <div class="doc-count">24</div>
+                    <div class="doc-label">Договоры</div>
+                </div>
+                
+                <div class="document-card">
+                    <div class="doc-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="doc-count">67</div>
+                    <div class="doc-label">Счета и акты</div>
+                </div>
+                
+                <div class="document-card">
+                    <div class="doc-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="doc-count">142</div>
+                    <div class="doc-label">Переписка</div>
+                </div>
+                
+                <div class="document-card">
+                    <div class="doc-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="doc-count">18</div>
+                    <div class="doc-label">Отчеты</div>
+                </div>
+                
+                <div class="document-card">
+                    <div class="doc
